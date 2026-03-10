@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediTrack | Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="login-body">
+  <div class="login-container">
+    <div class="login-image">
+      <img src="https://cdn-icons-png.flaticon.com/512/2966/2966327.png" alt="MediTrack" />
+    </div>
+    <div class="login-form">
+      <h1>Welcome back</h1>
+      <p>Sign in to your MediTrack account to continue</p>
+
+      <form id="loginForm">
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Enter username" required />
+
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter password" required />
+
+        <button type="submit" class="btn">Sign In</button>
+      </form>
+
+      <p class="signup-text">Don’t have an account? <a href="#">Sign up</a></p>
+      <p id="errorMsg" class="error"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

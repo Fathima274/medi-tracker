@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediTrack Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">
+      <span>💊</span>
+      <h2>MediTrack</h2>
+    </div>
+    <div class="profile">
+      <button id="logoutBtn">Logout</button>
+      <div class="user-circle">U</div>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD CONTENT -->
+  <section class="dashboard">
+    <div class="header">
+      <h1>Welcome back, User!</h1>
+      <p>Track and manage your medicine inventory</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <h2 id="totalMedicines">0</h2>
+        <p>Total Medicines</p>
+      </div>
+      <div class="stat-card warning">
+        <h2 id="expiringSoon">0</h2>
+        <p>Expiring Soon</p>
+      </div>
+      <div class="stat-card danger">
+        <h2 id="expired">0</h2>
+        <p>Expired</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="searchBox" placeholder="Search medicines..." />
+      <button id="addMedicineBtn">+ Add Medicine</button>
+    </div>
+
+    <div class="filters">
+      <button class="filter active" data-filter="all">All</button>
+      <button class="filter" data-filter="safe">Safe</button>
+      <button class="filter" data-filter="warning">Expiring Soon</button>
+      <button class="filter" data-filter="danger">Expired</button>
+    </div>
+
+    <div class="medicine-list" id="medicineList"></div>
+  </section>
+
+  <!-- JS LINK -->
+  <script src="dashboard.js"></script>
+  <script>
+  // Load medicines from localStorage or create empty array
+  let medicines = JSON.parse(localStorage.getItem("medicines")) || [];
+
+  const medicineList = document.querySelector(".medicine-list");
+  const addBtn = document.querySelector("#addMedicineBtn");
+  const searchInput = document.querySelector("#search");
+  const filters = document.querySelectorAll(".filter");
+
+  // Function to display medicines
+  function renderMedicines(filter = "All") {
+    medicineList.innerHTML = "";
+
+    let filtered = medicines;
+    if (filter === "Safe") filtered = medicines.filter(m => m.status === "Safe");
+    else if (filter === "Expiring Soon") filtered = medicines.filter(m => m.status === "Expiring Soon");
+    else if (filter === "Expired") filtered = medicines.filter(m => m.status === "Expired");
+
+    filtered.forEach((med, index) => {
+      const card = document.createElement("div");
+      card.className = `medicine-card ${
+        med.status === "Safe"
+          ? "safe"
+          : med.status === "Expiring Soon"
+          ? "warning"
+          : "danger"
+      }`;
+
+      card.innerHTML = `
+        <h3>${med.name}</h3>
+        <span class="tag">${med.type}</span>
+        <ul>
+          <li>📅 Expires: ${med.expiry}</li>
+          <li>📦 Quantity: ${med.quantity}</li>
+          <li>📍 ${med.location}</li>
+        </ul>
+        <p class="status ${
+          med.status === "Safe"
+            ? "safe"
+            : med.status === "Expiring Soon"
+            ? "warning"
+            : "danger"
+        }">${med.remaining}</p>
+        <div class="actions">
+          <button onclick="editMedicine(${index})">✏️</button>
+          <button onclick="deleteMedicine(${index})">🗑️</button>
+        </div>
+      `;
+      medicineList.appendChild(card);
+    });
+
+    updateStats();
+  }
+
+  // Update stats
+  function updateStats() {
+    document.getElementById("total").textContent = medicines.length;
+    document.getElementById("expiring").textContent = medicines.filter(
+      m => m.status === "Expiring Soon"
+    ).length;
+    document.getElementById("expired").textContent = medicines.filter(
+      m => m.status === "Expired"
+    ).length;
+  }
+
+  // Add new medicine
+  addBtn.addEventListener("click", () => {
+    const name = prompt("Enter medicine name:");
+    if (!name) return;
+
+    const type = prompt("Enter type (Tablet, Syrup, etc):");
+    const expiry = prompt("Enter expiry date (YYYY-MM-DD):");
+    const quantity = prompt("Enter quantity:");
+    const location = prompt("Enter storage location:");
+
+    const daysLeft = Math.ceil(
+      (new Date(expiry) - new Date()) / (1000 * 60 * 60 * 24)
+    );
+
+    let status = "Safe";
+    if (daysLeft <= 30 && daysLeft > 0) status = "Expiring Soon";
+    if (daysLeft <= 0) status = "Expired";
+
+    const med = {
+      name,
+      type,
+      expiry,
+      quantity,
+      location,
+      remaining:
+        daysLeft > 0 ? `${daysLeft} days remaining` : `Expired ${Math.abs(daysLeft)} days ago`,
+      status
+    };
+
+    medicines.push(med);
+    localStorage.setItem("medicines", JSON.stringify(medicines));
+    renderMedicines();
+  });
+
+  // Edit medicine
+  function editMedicine(index) {
+    const med = medicines[index];
+    const newQuantity = prompt(`Update quantity for ${med.name}:`, med.quantity);
+    if (newQuantity !== null) {
+      medicines[index].quantity = newQuantity;
+      localStorage.setItem("medicines", JSON.stringify(medicines));
+      renderMedicines();
+    }
+  }
+
+  // Delete medicine
+  function deleteMedicine(index) {
+    if (confirm(`Delete ${medicines[index].name}?`)) {
+      medicines.splice(index, 1);
+      localStorage.setItem("medicines", JSON.stringify(medicines));
+      renderMedicines();
+    }
+  }
+
+  // Search functionality
+  searchInput.addEventListener("input", (e) => {
+    const query = e.target.value.toLowerCase();
+    document.querySelectorAll(".medicine-card").forEach((card) => {
+      card.style.display = card.textContent.toLowerCase().includes(query)
+        ? "block"
+        : "none";
+    });
+  });
+
+  // Filter buttons
+  filters.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderMedicines(btn.textContent.trim());
+    });
+  });
+
+  // Initial render
+  renderMedicines();
+</script>
+
+</body>
+</html>

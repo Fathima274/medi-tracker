@@ -1,0 +1,145 @@
+/* ===== Reset ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", sans-serif;
+}
+
+/* ===== Background ===== */
+body.login-page {
+  background-color: #f4f6fc;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+/* ===== Login Container ===== */
+.login-container {
+  display: flex;
+  background-color: #fff;
+  border-radius: 20px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  width: 900px;
+  max-width: 95%;
+}
+
+/* ===== Left Illustration ===== */
+/* ===== Left Illustration ===== */
+.login-left {
+  flex: 1;
+  background: transparent; /* removes white/blue gradient */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+
+.login-left img {
+  width: 85%;
+  max-width: 420px;
+  filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.1));
+  border-radius: 10px;
+}
+
+/* ===== Right Login Form ===== */
+.login-right {
+  flex: 1;
+  padding: 50px 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.icon {
+  background-color: #2563eb;
+  color: white;
+  width: 45px;
+  height: 45px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+
+.login-right h2 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.login-right p {
+  color: #6b7280;
+  margin-bottom: 25px;
+}
+
+/* ===== Form ===== */
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #374151;
+}
+
+input {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 20px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+input:focus {
+  border-color: #2563eb;
+}
+
+.btn {
+  width: 100%;
+  background-color: #2563eb;
+  color: #fff;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn:hover {
+  background-color: #1e40af;
+}
+
+/* ===== Bottom Text ===== */
+.signup-text {
+  text-align: center;
+  margin-top: 15px;
+}
+
+.signup-text a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .login-container {
+    flex-direction: column;
+  }
+
+  .login-left {
+    display: none;
+  }
+
+  .login-right {
+    width: 100%;
+    padding: 40px 25px;
+  }
+}
